@@ -6,3 +6,8 @@ out/
 .env.*
 !.env.example
 *.log
+
+__pycache__/
+.venv/
+target/
+.terraform/

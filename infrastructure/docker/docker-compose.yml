@@ -1,0 +1,98 @@
+# Production, single VPS. Run from repo root:
+#   docker compose -f infrastructure/docker/docker-compose.yml --env-file .env up -d
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    env_file: ../../.env
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    logging: *logging
+
+  api:
+    image: ${IMAGE}
+    restart: unless-stopped
+    env_file: ../../.env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+
+  migrate:
+    image: pgvector/pgvector:pg16
+    env_file: ../../.env
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ../db:/db:ro
+    entrypoint: ["/bin/sh", "/db/migrate.sh"]
+    restart: "no"
+
+  backup:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    env_file: ../../.env
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ../scripts:/scripts:ro
+    entrypoint: ["/bin/sh", "/scripts/backup-loop.sh"]
+    logging: *logging
+
+  redis:
+    profiles: ["redis"]
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes: [redisdata:/data]
+    logging: *logging
+
+  uptime-kuma:
+    profiles: ["monitoring"]
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    ports: ["127.0.0.1:3001:3001"]   # access via SSH tunnel
+    volumes: [kuma:/app/data]
+
+  dozzle:
+    profiles: ["monitoring"]
+    image: amir20/dozzle:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:8888:8080"]   # live log viewer, SSH tunnel only
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+  redisdata:
+  kuma:
