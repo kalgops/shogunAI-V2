@@ -4,24 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync-assets": "node scripts/sync-assets.mjs",
-    "dev": "npm run sync-assets && vite",
-    "build": "npm run sync-assets && tsc --noEmit && vite build",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "e2e": "node scripts/e2e.mjs",
     "lint": "eslint src tests scripts",
     "test": "vitest run",
     "tauri": "tauri",
-    "tauri:dev": "npm run sync-assets && tauri dev",
+    "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
   "dependencies": {
-    "@pixiv/three-vrm": "^3.4.3",
-    "@react-three/drei": "^10.7.6",
-    "@react-three/fiber": "^9.4.0",
     "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "three": "^0.180.0"
+    "react-dom": "19.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",
@@ -29,7 +24,6 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^6.0.0",
     "eslint": "^9",
     "eslint-plugin-react-hooks": "^5",

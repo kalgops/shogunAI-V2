@@ -13,6 +13,7 @@ function slerpTo(node: THREE.Object3D, targetQ: THREE.Quaternion, lambda: number
 export function VRMAvatar2({ waveKeyRef }: { waveKeyRef: RefObject<number> }) {
     const group = useRef<THREE.Group>(null!);
     const [vrm, setVrm] = useState<VRM | null>(null);
+    const [loadFailed, setLoadFailed] = useState(false);
 
     // blink state
     const tBlinkSince = useRef(0);
@@ -164,6 +165,7 @@ export function VRMAvatar2({ waveKeyRef }: { waveKeyRef: RefObject<number> }) {
             })
             .catch((error) => {
                 console.warn("Failed to load male VRM:", error);
+                if (active) setLoadFailed(true);
             });
 
         return () => {
@@ -359,6 +361,15 @@ export function VRMAvatar2({ waveKeyRef }: { waveKeyRef: RefObject<number> }) {
             vrm.update(delta);
         }
     });
+
+    if (loadFailed) {
+        return (
+            <mesh position={[0, -0.4, 0]}>
+                <capsuleGeometry args={[0.3, 1.2, 4, 8]} />
+                <meshStandardMaterial color="#4f46e5" roughness={0.4} transparent opacity={0.8} />
+            </mesh>
+        );
+    }
 
     return <group ref={group} />;
 }

@@ -1,7 +1,7 @@
 // End-to-end playthrough of both branches.
 //   Real app:  set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222, launch the exe, then
 //              node scripts/e2e.mjs cdp http://127.0.0.1:9222 <outDir> <label>
-//   Browser:   node scripts/e2e.mjs url http://127.0.0.1:4173/?stage=off <outDir> <label>
+//   Browser:   node scripts/e2e.mjs url http://localhost:4173/ <outDir> <label>
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -14,9 +14,8 @@ if (mode === "cdp") {
   browser = await chromium.connectOverCDP(target);
   page = browser.contexts()[0].pages()[0];
 } else {
-  browser = await chromium.launch({ channel: "msedge", args: process.env.NO_GPU ? ["--disable-gpu", "--disable-webgl", "--disable-3d-apis"] : [] });
+  browser = await chromium.launch({ channel: "msedge" });
   page = await browser.newPage();
-  if (process.env.BLOCK_VRM) await page.route("**/avatar.vrm", (r) => r.abort());
   await page.goto(target);
 }
 
@@ -44,10 +43,7 @@ async function pressEnterAndWait() {
 async function playBranch(name, how) {
   await page.waitForSelector(".title");
   assert.equal(await page.locator("h1").innerText(), "The Promise You Don't Remember");
-  if (name === "trust") {
-    await page.waitForTimeout(4000); // let the 3D model load
-    await shot("1-opening");
-  }
+  if (name === "trust") await shot("1-opening");
   await page.waitForFunction(() => document.activeElement?.tagName === "BUTTON");
   await page.keyboard.press("Enter"); // Begin is auto-focused: keyboard-only start
   await page.waitForSelector(".dialogue");
@@ -89,8 +85,6 @@ await page.locator(".ending .btn.primary").click(); // Restart via button
 await page.waitForSelector(".title");
 assert.equal(await node(), "open-1");
 
-const model = await page.getAttribute("main.game", "data-model");
-const stage = await page.locator("[data-testid=stage] canvas").count();
-const backdrop = await page.locator("[data-testid=backdrop]").count();
-console.log(JSON.stringify({ label, trust: trust.id, doubt: doubt.id, model, canvas: stage, backdrop, externalRequests: external }, null, 1));
+const scene = await page.locator("[data-testid=scene]").count();
+console.log(JSON.stringify({ label, trust: trust.id, doubt: doubt.id, scene, externalRequests: external }, null, 1));
 await browser.close().catch(() => {});

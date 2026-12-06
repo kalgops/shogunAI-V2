@@ -1,13 +1,21 @@
-# Asset licensing (blocker for any public release)
+# Asset status
 
-| Asset | Source | Rights found in file metadata | Status |
-|---|---|---|---|
-| `apps/web/public/avatar.vrm` (used by the desktop app via `scripts/sync-assets.mjs`) | VRoid Hub model, VRM 0.x, authors/title fields empty | `licenseName: Other`; VRoid Hub terms: credit **necessary**, modification allowed, **redistribution disallowed**, commercial use (personal and corporate) **disallowed** | **Not cleared.** Fine for internal development only. Bundling it in an installer that is given to others is redistribution. |
-| `apps/web/public/avatarmale.vrm` (not used here) | VRoid Studio sample, pixiv VRoid Project | `avatarPermission: onlyAuthor`, commercial `personalNonProfit`, redistribution **false**, modification **prohibited**, credit required | Not used. Not cleared. |
-| `Scenery.tsx` (trees, rocks, lanterns...) | Procedural three.js code in this repo | n/a | OK |
-| Placeholder character (`src/stage/Character.tsx`) | Original primitives, written for this repo | n/a | OK; replace with final art |
-| App icon (`app-icon.png`, `src-tauri/icons`) | Original, generated for this repo | n/a | OK; placeholder |
-| Story text | Original | n/a | OK |
-| three.js, React, `@pixiv/three-vrm`, Tauri | MIT / Apache-2.0 | permissive | Keep notices in a third-party license file for release |
+## Shipped in the desktop app
+All original to this repository: story text, CSS scene and placeholder character, app icon (`app-icon.png`, `src-tauri/icons/*`, generated from it). Replace the placeholder art and icon before a public release.
 
-Before a public playtest: replace `avatar.vrm` with a model whose license allows redistribution (own commission, CC0, or a VRoid model with redistribution allowed), or obtain written permission from the author. Until then do not publish the installer or the built exe. The model is git-ignored in `apps/desktop/public/` so it is not duplicated into this folder's history, but it is already tracked at `apps/web/public/avatar.vrm`.
+## Removed from this branch (`feat/first-playable-demo`)
+- `apps/web/public/avatar.vrm`: VRoid Hub model; credit necessary, redistribution and commercial use disallowed.
+- `apps/web/public/avatarmale.vrm`: VRoid Studio sample (pixiv VRoid Project); redistribution false, modification prohibited, commercial use personal/non-profit only.
+- All earlier desktop screenshots (they showed `avatar.vrm`); replaced with screenshots of the 2D build.
+- The desktop app no longer loads any VRM, three.js or the web avatar loader.
+
+The web chat (`/chat`) still references `/avatar.vrm` and `/avatarmale.vrm`. With the files absent it now falls back to a plain capsule placeholder instead of failing (`VRMAvatar2.tsx` gained that fallback; `AvatarCanvas.tsx` already had one).
+
+## Where the removed files still exist (not touched)
+- `main` (`47a7b29`): `apps/web/public/avatar.vrm`, `apps/web/public/avatarmale.vrm`.
+- Git history: the same files under `Frontend/public/` in `058a2e0`, under `apps/web/public/` in `47a7b29`, and `apps/web/public/avatar.vrm` in the earlier branch commit `824751d`; the first desktop commit also contains screenshots showing the avatar.
+- Anyone who cloned or fetched those commits has copies. Removing them from history would need a history rewrite, which was intentionally not done.
+
+## Other unreviewed assets on the branch (not used by the desktop app)
+- `apps/web/public/models/*` face-api.js weights (face-api.js is MIT; verify the weights' provenance before shipping the web app).
+- `apps/web/public/*.svg` and `apps/web/app/favicon.ico` are Next.js/Vercel template files.

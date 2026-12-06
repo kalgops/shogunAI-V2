@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { currentNode, initialState, reduce, type Action, type GameState } from "./story/engine";
 import { story } from "./story/promise";
-import { StageHost } from "./components/StageHost";
+import { Scene } from "./components/Scene";
 
 const SPEAKER: Record<string, string> = { narrator: "", mio: "Mio", you: "You" };
 
 export function App() {
   const [state, dispatch] = useReducer((s: GameState, a: Action) => reduce(story, s, a), story, initialState);
   const [started, setStarted] = useState(false);
-  const [model, setModel] = useState<"loading" | "vrm" | "placeholder">("loading");
   const node = currentNode(story, state);
   const primary = useRef<HTMLButtonElement>(null);
 
@@ -39,8 +38,8 @@ export function App() {
   const speaker = SPEAKER[node.speaker];
 
   return (
-    <main className={`game mood-${node.mood}`} data-node={node.id} data-model={model}>
-      <StageHost mood={node.mood} expression={node.expression} onModelState={setModel} />
+    <main className={`game mood-${node.mood}`} data-node={node.id}>
+      <Scene mood={node.mood} expression={node.expression} />
 
       {!started ? (
         <section className="panel title" aria-labelledby="title">
