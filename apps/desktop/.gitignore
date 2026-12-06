@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/avatar.vrm
+src-tauri/target/
+src-tauri/gen/
+*.tsbuildinfo

@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@web/*": ["../web/*"],
+      "three": ["./node_modules/@types/three"],
+      "three/*": ["./node_modules/@types/three/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "@react-three/fiber": ["./node_modules/@react-three/fiber"],
+      "@pixiv/three-vrm": ["./node_modules/@pixiv/three-vrm"]
+    }
+  },
+  "include": ["src", "tests", "vite.config.ts", "../web/components/Scenery.tsx", "../web/lib/LoadVRM.ts"]
+}
